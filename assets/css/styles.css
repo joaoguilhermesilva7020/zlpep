@@ -110,3 +110,72 @@ body{color:var(--ink);background:#f8fbfc}
 .modal-backdrop{backdrop-filter:blur(8px);background:#061b30b8}
 .product-modal,.auth-modal{border:1px solid #dce9ed;border-radius:22px;box-shadow:0 30px 90px #061b3050}
 @media(max-width:700px){.hero{background:linear-gradient(145deg,#f7fbfc,#e7f3f4)}.hero h1{letter-spacing:-.035em}.hero:after{width:280px;height:280px;right:-170px;top:-90px}}
+
+/* ZLPEP homepage — composição editorial própria */
+.announcement{height:32px;justify-content:flex-start;padding:0 max(calc((100vw - 1240px)/2),4vw);font-size:9px;letter-spacing:1.55px}
+.site-header{height:104px;max-width:1320px;padding:0 34px;gap:26px}
+.site-header .brand{min-width:205px}
+.site-header .brand-image{width:190px;height:78px}
+.desktop-nav{gap:30px;margin-left:auto;margin-right:18px}
+.desktop-nav a{font-size:12px;letter-spacing:.02em;position:relative;padding:12px 0}
+.desktop-nav a:after{content:"";position:absolute;left:0;right:100%;bottom:4px;height:2px;background:#20aaa9;transition:right .2s}
+.desktop-nav a:hover:after{right:0}
+.header-actions{gap:8px}
+.header-contact{font-size:11px;font-weight:700;color:#168b91;padding:12px 14px;border-right:1px solid #dce7ec;margin-right:4px}
+.header-contact span{margin-left:5px}
+.site-header .btn-quiet{font-size:11px;color:#31516a}
+.site-header .btn-primary{padding:13px 17px;font-size:11px}
+.hero{grid-template-columns:.92fr 1.08fr;min-height:610px;padding-top:62px;padding-bottom:72px;gap:25px}
+.hero-art{grid-column:1;grid-row:1;height:480px;order:0}
+.hero-content{grid-column:2;grid-row:1;max-width:610px;padding:18px 0 12px 4vw}
+.hero h1{font-size:clamp(39px,4.4vw,59px);max-width:610px}
+.hero-lead{max-width:530px}
+.hero-actions{flex-wrap:wrap}
+.hero-proof{margin-top:31px}
+.hero-real-vial{transform:translateX(-5px) scale(.94)}
+.hero-bottom{left:max(calc((100vw - 1240px)/2),4vw);right:max(calc((100vw - 1240px)/2),4vw)}
+.trust-strip{max-width:1320px;padding:27px 34px}
+.trust-strip>div{justify-content:flex-start;padding:0 24px}
+.trust-strip>div:first-child{padding-left:4px}
+.section{max-width:1240px;padding:76px 28px}
+.catalog-section{padding-top:70px}
+.section-heading{align-items:center;margin-bottom:34px}
+.section-heading h2{font-size:38px}
+.join-section{position:relative;overflow:hidden}
+.join-section:after{content:"ZLPEP";position:absolute;right:3vw;bottom:-65px;font:800 clamp(100px,17vw,240px)/1 Manrope,sans-serif;letter-spacing:-.08em;color:#ffffff08;pointer-events:none}
+.join-inner{position:relative;z-index:1;max-width:1240px}
+.how-section{background:linear-gradient(180deg,#edf4f6,#f7fafb)}
+.how-inner{max-width:1240px}
+.site-footer{padding:42px max(calc((100vw - 1240px)/2),4vw)}
+@media(max-width:1050px){
+ .site-header{padding:0 22px}.desktop-nav{gap:18px;margin-right:4px}.header-contact{display:none}
+ .hero{padding-left:4vw;padding-right:4vw;grid-template-columns:.85fr 1.15fr}
+ .hero-content{padding-left:2vw}.hero-real-vial{transform:scale(.86)}
+}
+@media(max-width:760px){
+ .announcement{justify-content:center;padding:0 10px;font-size:8px;letter-spacing:1px;text-align:center}
+ .site-header{height:78px;padding:0 17px;gap:10px}
+ .site-header .brand{min-width:0}.site-header .brand-image{width:145px;height:62px}
+ .desktop-nav{display:none}
+ .header-actions{margin-left:auto;gap:5px}
+ .header-actions .btn-quiet{display:none}
+ .header-actions .btn-primary{padding:11px 13px;font-size:10px}
+ .menu-toggle{display:block;color:#123b62;padding:8px}
+ .hero{display:flex;flex-direction:column;min-height:0;padding:40px 22px 64px;gap:0}
+ .hero-content{order:1;padding:0;width:100%;max-width:none}
+ .hero-art{order:0;width:100%;height:320px;margin:0 0 16px}
+ .hero-real-vial{transform:scale(.72)}
+ .hero h1{font-size:clamp(35px,9vw,48px);margin:17px 0 14px}
+ .hero-lead{font-size:14px}
+ .hero-actions{display:grid;grid-template-columns:1fr;gap:9px}
+ .hero-actions .btn{width:100%}
+ .hero-proof{margin-top:24px}
+ .hero-bottom{bottom:18px;left:22px;right:22px}
+ .hero-bottom span:last-child{font-size:7px}
+ .trust-strip{padding:20px 22px;grid-template-columns:1fr;gap:14px}
+ .trust-strip>div{border:0;padding:0!important;justify-content:flex-start}
+ .section{padding:55px 20px}
+ .section-heading{align-items:flex-start;flex-direction:column}
+ .section-heading h2{font-size:32px}
+ .site-footer{padding:35px 22px}
+}
