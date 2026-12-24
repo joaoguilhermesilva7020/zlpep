@@ -114,3 +114,26 @@
 .client-admin-link{display:inline-flex;align-items:center;justify-content:center;padding:8px 11px;border:1px solid #c7d9ed;border-radius:7px;background:#f4f8fd;color:#174f88;text-decoration:none;font-size:10px;font-weight:800;white-space:nowrap}.client-admin-link:hover{background:#e8f2ff;border-color:#8db8e6}
 .admin-welcome-modal{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:22px;background:rgba(5,19,42,.68);backdrop-filter:blur(8px)}.admin-welcome-modal[hidden]{display:none}.admin-welcome-card{width:min(100%,470px);padding:34px;border:1px solid #dce7f3;border-radius:18px;background:linear-gradient(145deg,#fff,#f5f9ff);box-shadow:0 28px 90px #00132f55;text-align:center}.admin-welcome-icon{width:54px;height:54px;margin:0 auto 17px;display:grid;place-items:center;border-radius:16px;background:linear-gradient(145deg,#0b2d59,#1768a8);color:#fff;font-size:25px;box-shadow:0 8px 20px #155b9a35}.admin-welcome-kicker{color:#2874b7;font-size:9px;font-weight:900;letter-spacing:1.7px}.admin-welcome-card h2{margin:10px 0;color:#142b49;font:800 25px/1.2 Manrope,sans-serif}.admin-welcome-card p{margin:0 auto;color:#63748a;font-size:12px;line-height:1.75;max-width:370px}.admin-welcome-actions{display:grid;gap:10px;margin-top:25px}.admin-welcome-actions .btn{width:100%;min-height:45px;justify-content:center}.admin-welcome-actions .btn-light{border:1px solid #dce5ef;background:#fff;color:#36516f}
 @media(max-width:760px){.client-admin-link{font-size:9px;padding:7px 8px}.admin-welcome-card{padding:27px 22px}.admin-welcome-card h2{font-size:22px}}
+
+
+/* ZLPEP — portal do participante */
+.portal-body{background:radial-gradient(ellipse at 90% 0,#e1f3f2 0,transparent 32%),#f3f7f9;color:#142d43}
+.portal-login-wrap{background:radial-gradient(circle at 78% 18%,#1a7c8a 0,transparent 30%),linear-gradient(135deg,#071d36,#0d385c 65%,#0d5966)}
+.portal-login-card{border:1px solid #d7e8eb;border-radius:22px;box-shadow:0 28px 80px #04182e55}
+.portal-header{background:#fff;border-bottom:1px solid #dce8ed;box-shadow:0 8px 28px #08233d08}
+.portal-main{max-width:1240px}
+.welcome-row{background:linear-gradient(120deg,#0b2a4a,#125777 72%,#168d91);border:1px solid #247b8b;border-radius:20px;color:#fff;box-shadow:0 18px 38px #0a315022}
+.welcome-row h1,.welcome-row h2,.welcome-row p{color:#fff}
+.welcome-row .eyebrow{color:#79e1dc}
+.welcome-tag{background:#ffffff20;border:1px solid #ffffff35;color:#e7ffff}
+.summary-card,.portal-section,.shipping-info{background:#fff;border:1px solid #dce7eb;border-radius:17px;box-shadow:0 8px 24px #0a2a4210}
+.summary-icon.blue,.summary-icon.purple,.summary-icon.green{background:#e5f5f4;color:#118c91}
+.portal-section-heading{border-bottom:1px solid #e4ecef}
+.portal-section-heading .eyebrow{color:#168d91}
+.available-grid>* ,.my-groups-list>*{border:1px solid #dce7eb;border-radius:16px;box-shadow:0 8px 24px #0a2a420d}
+.status-pill{border-radius:999px}
+.profile-modal,.group-modal,.admin-welcome-card{border:1px solid #d8e7eb;border-radius:20px;box-shadow:0 28px 80px #061b3050}
+.admin-welcome-icon{background:#e1f5f3;color:#0a9297}
+.client-admin-link{background:#e4f5f3;color:#087f85;border:1px solid #a9dcd7}
+.btn-whatsapp{background:#138c78}
+@media(max-width:700px){.welcome-row{border-radius:16px}.portal-login-card{padding:28px 22px}}
