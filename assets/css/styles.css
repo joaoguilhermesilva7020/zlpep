@@ -206,3 +206,21 @@ body{color:var(--ink);background:#f8fbfc}
   font-weight:700;
 }
 .faq-section a,.faq a{color:#087f88}
+
+
+/* Ajuste fino: marca ZLPEP maior no rótulo do frasco principal */
+.hero-vial-logo{
+  width:112%;
+  height:78px;
+  max-width:none;
+  object-fit:contain;
+  margin:0 auto 8px;
+  transform:scale(1.08);
+  transform-origin:center;
+}
+@media(max-width:900px){
+  .hero-vial-logo{height:70px;width:112%;}
+}
+@media(max-width:650px){
+  .hero-vial-logo{height:58px;width:110%;margin-bottom:5px;}
+}
