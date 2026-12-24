@@ -66,7 +66,7 @@
 @media(max-width:650px){.hero-actions .btn-whatsapp{width:100%}}
 
 
-/* Hero: ampliar somente a logo da Biovibe no rótulo da ampola */
+/* Hero: ampliar somente a logo da zlpep no rótulo da ampola */
 .hero-vial-logo{height:62px;width:100%;}
 @media(max-width:900px){.hero-vial-logo{height:56px;}}
 @media(max-width:650px){.hero-vial-logo{height:46px;}}
