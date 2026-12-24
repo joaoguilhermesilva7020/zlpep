@@ -1,6 +1,6 @@
-// Configuração pública do Supabase. A chave publishable é própria para uso no navegador;
-// a segurança dos dados depende das políticas RLS configuradas no banco.
+// Configuração pública do Supabase ZLPEP.
+// A chave publishable pode ser usada no navegador; mantenha RLS habilitado no banco.
 window.supabaseClient = window.supabase.createClient(
-  "https://kzrghlmncaenwvgcvinc.supabase.co",
-  "sb_publishable_fbqa6sMElr6ZxVefefJ1qQ_beIzV2A4"
+  "https://ohnmpfayeejaahskdioy.supabase.co",
+  "sb_publishable_bg_f2VCnX8QS2yc-aWrbkQ_EGgJ_O40"
 );
