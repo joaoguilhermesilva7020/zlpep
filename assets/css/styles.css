@@ -179,3 +179,30 @@ body{color:var(--ink);background:#f8fbfc}
  .section-heading h2{font-size:32px}
  .site-footer{padding:35px 22px}
 }
+
+/* Correção de contraste — perguntas frequentes */
+.faq,.faq-section,.faq-container,.faq-list,.faq-item,.faq-card,.faq-row,
+.faq-section details,.faq details,.faq-item details,.accordion,.accordion-item{
+  color:#17344d;
+}
+.faq-section h2,.faq-section h3,.faq-section h4,
+.faq h2,.faq h3,.faq h4,.faq-question,.faq-title,
+.faq-item summary,.faq-section summary,.faq summary,
+.accordion-item summary,.accordion-button{
+  color:#123b62!important;
+}
+.faq-section p,.faq p,.faq-answer,.faq-item p,
+.faq-section details p,.faq details p,.accordion-body{
+  color:#526b7d!important;
+}
+.faq-section details,.faq details,.faq-item,.accordion-item{
+  background:#fff;
+  border:1px solid #dce7eb;
+  border-radius:12px;
+}
+.faq-section summary,.faq summary,.faq-item summary,
+.accordion-item summary,.accordion-button{
+  background:transparent;
+  font-weight:700;
+}
+.faq-section a,.faq a{color:#087f88}
