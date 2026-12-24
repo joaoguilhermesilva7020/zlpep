@@ -1,6 +1,6 @@
-# Biovibe Peptides — Compra Coletiva
+# zlpep Peptides — Compra Coletiva
 
-Interface inicial da plataforma de compra coletiva Biovibe Peptides.
+Interface inicial da plataforma de compra coletiva zlpep Peptides.
 
 ## Estrutura
 
