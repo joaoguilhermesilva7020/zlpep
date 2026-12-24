@@ -224,3 +224,19 @@ body{color:var(--ink);background:#f8fbfc}
 @media(max-width:650px){
   .hero-vial-logo{height:58px;width:110%;margin-bottom:5px;}
 }
+
+
+/* ZLPEP — contraste dos cards da seção "Como comprar" */
+.how-section .steps article{
+  background:#fff;
+  border:1px solid #d6e4e9;
+  border-radius:14px;
+  padding:21px 22px;
+  box-shadow:0 8px 24px rgba(11,45,72,.08);
+}
+.how-section .steps article>span{color:#168b91}
+.how-section .steps article h3{color:#123b62}
+.how-section .steps article p{color:#526b7d}
+.how-section .steps article>b{color:#159eaa}
+.how-section .steps article:first-child{border-top:1px solid #d6e4e9}
+.how-section .steps{display:grid;gap:12px}
