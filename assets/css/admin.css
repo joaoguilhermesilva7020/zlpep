@@ -102,3 +102,26 @@ body.modal-open{overflow:hidden}
 .admin-progress-number.pending{background:#fff4df;color:#9a6718}
 .admin-progress-number.other{background:#fcebed;color:#b74450}
 @media(max-width:760px){.group-progress-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-group-progress-card .admin-card-heading{align-items:flex-start;flex-direction:column}.group-progress-total-head{align-items:flex-start;flex-direction:column}}
+
+
+/* ZLPEP — console administrativo de operações e pesquisa */
+.admin-body{background:radial-gradient(ellipse at 95% 0,#e0f1f1 0,transparent 28%),#f2f6f8;color:#142d43}
+.admin-login-wrap{background:radial-gradient(circle at 78% 18%,#1a7c8a 0,transparent 30%),linear-gradient(135deg,#071d36,#0d385c 65%,#0d5966)}
+.admin-login-card{border:1px solid #d7e8eb;border-radius:22px;box-shadow:0 28px 80px #04182e55}
+.admin-topbar{background:#fff;border-bottom:1px solid #dce8ed;box-shadow:0 8px 28px #08233d08}
+.admin-main{max-width:1400px}
+.admin-heading h1,.admin-section-title{color:#0b2c4b;letter-spacing:-.035em}
+.admin-secure{background:#e3f5f3;color:#087e84;border:1px solid #b8e1dc;border-radius:999px}
+.admin-tabs{border-bottom:1px solid #d8e5e9;gap:8px}
+.admin-tabs button.active{background:#e1f4f2;color:#087e84;border-color:#a8dcd6}
+.admin-card{background:#fff;border:1px solid #dce7eb;border-radius:17px;box-shadow:0 8px 26px #0a2a420c}
+.admin-card-heading{border-bottom:1px solid #e6eef1}
+.admin-table-wrap{border:1px solid #e0e9ed;border-radius:12px;overflow:auto}
+.admin-table-wrap th{background:#edf5f6;color:#31546a}
+.admin-table-wrap tr:hover td{background:#f7fbfb}
+.admin-search input,.admin-form-grid input,.admin-form-grid select,.admin-form-grid textarea{border-color:#d4e2e7;border-radius:9px}
+.admin-modal-dialog{border:1px solid #d7e6ea;border-radius:20px;box-shadow:0 30px 90px #061b3050}
+.admin-modal-header{background:#f2f8f8;border-bottom:1px solid #dce9eb}
+.admin-modal-kicker{color:#118c91;letter-spacing:.14em}
+.admin-footer{color:#6a8290}
+@media(max-width:700px){.admin-card{border-radius:14px}.admin-topbar{padding-inline:14px}}
