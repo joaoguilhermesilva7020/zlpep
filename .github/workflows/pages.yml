@@ -1,4 +1,4 @@
-name: Deploy Biovibe Pages
+name: Deploy ZLPEP Pages
 
 on:
   push:
