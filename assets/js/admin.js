@@ -23,8 +23,8 @@ function showApp(profile){login.hidden=true;denied.hidden=true;app.hidden=false;
 async function verifyAdmin(){
  const {data:{session},error}=await sb.auth.getSession();if(error)throw error;if(!session)return showLogin();
  const {data:{user},error:userError}=await sb.auth.getUser();if(userError)throw userError;if(!user)return showLogin();
- const {data:profile,error:profileError}=await sb.from('profiles').select('id,full_name,role').eq('id',user.id).single();
- if(profileError)throw profileError;if(profile.role!=='admin'){showDenied();return;}showApp(profile);
+ const {data:profile,error:profileError}=await sb.from('profiles').select('id,full_name,role,referral_code').eq('id',user.id).single();
+ if(profileError)throw profileError;if(!['admin','super_admin','regional_admin'].includes(profile.role)){showDenied();return;}showApp(profile);
 }
 async function signOut(){await sb.auth.signOut();currentAdmin=null;showLogin();}
 loginForm.addEventListener('submit',async e=>{e.preventDefault();const b=$('button[type="submit"]',loginForm);b.disabled=true;$('#admin-login-error').textContent='';try{const digits=loginForm.elements.phone.value.replace(/\D/g,'');const phone=digits.length===10||digits.length===11?'+55'+digits:'+'+digits;const {error}=await sb.auth.signInWithPassword({phone,password:loginForm.elements.password.value});if(error)throw error;await verifyAdmin();}catch(err){$('#admin-login-error').textContent=err.message||'Não foi possível entrar.';}finally{b.disabled=false;}});
