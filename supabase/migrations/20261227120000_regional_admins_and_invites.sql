@@ -308,4 +308,23 @@ end; $$;
 revoke all on function public.create_regional_admin(uuid,text,text) from public,anon;
 grant execute on function public.create_regional_admin(uuid,text,text) to authenticated;
 
+create or replace function public.attach_my_region(p_code text)
+returns boolean language plpgsql security definer set search_path=''
+as $
+declare v_admin_id uuid; v_existing uuid;
+begin
+ select p.id into v_admin_id from public.profiles p
+ where p.role='regional_admin' and lower(p.referral_code)=lower(trim(coalesce(p_code,''))) limit 1;
+ if v_admin_id is null then raise exception 'Regional invitation not found' using errcode='P0002'; end if;
+ select referred_by_admin_id into v_existing from public.profiles where id=auth.uid() for update;
+ if v_existing is null then
+   update public.profiles set referred_by_admin_id=v_admin_id where id=auth.uid();
+ elsif v_existing<>v_admin_id then
+   raise exception 'This account is already linked to another region' using errcode='55000';
+ end if;
+ return true;
+end; $;
+revoke all on function public.attach_my_region(text) from public,anon;
+grant execute on function public.attach_my_region(text) to authenticated;
+
 commit;
