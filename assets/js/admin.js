@@ -19,7 +19,16 @@ function translateAdminError(message){const raw=String(message||'');let m=raw.ma
 function feedback(message,error=false){const el=$('#admin-global-feedback');el.textContent=error?translateAdminError(message):message;el.style.background=error?'#fff0f0':'';el.style.color=error?'#b42332':'';}
 function showLogin(message=''){login.hidden=false;denied.hidden=true;app.hidden=true;$('#admin-login-error').textContent=message;}
 function showDenied(){login.hidden=true;denied.hidden=false;app.hidden=true;}
-function showApp(profile){login.hidden=true;denied.hidden=true;app.hidden=false;currentAdmin=profile;const name=profile.full_name||'Administrador';$('#admin-name').textContent=name;$('#admin-avatar').textContent=name.split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase();loadAll().catch(e=>feedback(e.message,true));}
+function showApp(profile){login.hidden=true;denied.hidden=true;app.hidden=false;currentAdmin=profile;const name=profile.full_name||'Administrador';$('#admin-name').textContent=name;$('#admin-avatar').textContent=name.split(/\\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase();
+ if(profile.role==='regional_admin'&&profile.referral_code){
+  let invite=$('#regional-invite-card');
+  if(!invite){invite=document.createElement('section');invite.id='regional-invite-card';invite.style.cssText='margin:18px 0;padding:18px 20px;border:1px solid #cfe0e7;border-radius:14px;background:#f3f8fa';app.insertBefore(invite,app.firstChild);}
+  const link=new URL('./cliente.html',window.location.href);link.searchParams.set('ref',profile.referral_code);
+  invite.innerHTML='<strong>Link de convite da sua região</strong><p style="margin:7px 0 12px;color:#526b7d">Compartilhe este endereço. Os novos clientes serão vinculados à sua região e verão somente os grupos correspondentes.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><input id="regional-invite-url" readonly style="flex:1;min-width:220px;padding:10px;border:1px solid #cbd8df;border-radius:8px;background:white" value="'+esc(link.href)+'"><button type="button" class="btn btn-primary" id="copy-regional-invite">Copiar link</button></div>';
+  $('#copy-regional-invite').onclick=async()=>{try{await navigator.clipboard.writeText(link.href);feedback('Link regional copiado.');}catch(e){$('#regional-invite-url').select();feedback('Selecione e copie o link.');}};
+ }else{$('#regional-invite-card')?.remove();}
+ if(profile.role==='regional_admin'){$('.admin-tabs button').filter(b=>['products','variants','catalog'].includes(b.dataset.tab)).forEach(b=>b.hidden=true);}
+ loadAll().catch(e=>feedback(e.message,true));}
 async function verifyAdmin(){
  const {data:{session},error}=await sb.auth.getSession();if(error)throw error;if(!session)return showLogin();
  const {data:{user},error:userError}=await sb.auth.getUser();if(userError)throw userError;if(!user)return showLogin();
