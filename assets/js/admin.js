@@ -19,7 +19,7 @@ function translateAdminError(message){const raw=String(message||'');let m=raw.ma
 function feedback(message,error=false){const el=$('#admin-global-feedback');el.textContent=error?translateAdminError(message):message;el.style.background=error?'#fff0f0':'';el.style.color=error?'#b42332':'';}
 function showLogin(message=''){login.hidden=false;denied.hidden=true;app.hidden=true;$('#admin-login-error').textContent=message;}
 function showDenied(){login.hidden=true;denied.hidden=false;app.hidden=true;}
-function showApp(profile){login.hidden=true;denied.hidden=true;app.hidden=false;currentAdmin=profile;const name=profile.full_name||'Administrador';$('#admin-name').textContent=name;$('#admin-avatar').textContent=name.split(/\\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase();
+function showApp(profile){login.hidden=true;denied.hidden=true;app.hidden=false;currentAdmin=profile;const name=profile.full_name||'Administrador';$('#admin-name').textContent=name;$('#admin-avatar').textContent=name.split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase();
  if(profile.role==='regional_admin'&&profile.referral_code){
   let invite=$('#regional-invite-card');
   if(!invite){invite=document.createElement('section');invite.id='regional-invite-card';invite.style.cssText='margin:18px 0;padding:18px 20px;border:1px solid #cfe0e7;border-radius:14px;background:#f3f8fa';app.insertBefore(invite,app.firstChild);}
@@ -27,7 +27,8 @@ function showApp(profile){login.hidden=true;denied.hidden=true;app.hidden=false;
   invite.innerHTML='<strong>Link de convite da sua região</strong><p style="margin:7px 0 12px;color:#526b7d">Compartilhe este endereço. Os novos clientes serão vinculados à sua região e verão somente os grupos correspondentes.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><input id="regional-invite-url" readonly style="flex:1;min-width:220px;padding:10px;border:1px solid #cbd8df;border-radius:8px;background:white" value="'+esc(link.href)+'"><button type="button" class="btn btn-primary" id="copy-regional-invite">Copiar link</button></div>';
   $('#copy-regional-invite').onclick=async()=>{try{await navigator.clipboard.writeText(link.href);feedback('Link regional copiado.');}catch(e){$('#regional-invite-url').select();feedback('Selecione e copie o link.');}};
  }else{$('#regional-invite-card')?.remove();}
- if(profile.role==='super_admin'||profile.role==='admin'){$('#super-admin-tab').hidden=false;$('#group-admin-field').hidden=false;}else{$('#super-admin-tab').hidden=true;$('#group-admin-field').hidden=true;}\n if(profile.role==='regional_admin'){$('.admin-tabs button').filter(b=>['products','variants','catalog'].includes(b.dataset.tab)).forEach(b=>b.hidden=true);}
+ if(profile.role==='super_admin'||profile.role==='admin'){$('#super-admin-tab').hidden=false;$('#group-admin-field').hidden=false;}else{$('#super-admin-tab').hidden=true;$('#group-admin-field').hidden=true;}
+ if(profile.role==='regional_admin'){$('.admin-tabs button').filter(b=>['products','variants','catalog'].includes(b.dataset.tab)).forEach(b=>b.hidden=true);}
  loadAll().catch(e=>feedback(e.message,true));}
 async function verifyAdmin(){
  const {data:{session},error}=await sb.auth.getSession();if(error)throw error;if(!session)return showLogin();
@@ -59,7 +60,8 @@ async function loadSuperAdminData(){
  const select=$('#regional-admin-form select[name="user_id"]');
  select.innerHTML='<option value="">Selecione uma conta participante</option>'+candidates.map(p=>'<option value="'+p.id+'">'+esc(p.full_name||'Sem nome')+' · '+esc(p.phone||'')+'</option>').join('');
  const groupSelect=$('#group-form select[name="admin_id"]');
- if(groupSelect)groupSelect.innerHTML='<option value="">Sem responsável</option>'+regionalAdmins.map(p=>'<option value="'+p.id+'">'+esc(p.full_name)+' · '+esc(p.referral_code||'')+'</option>').join('');\n renderGroups();
+ if(groupSelect)groupSelect.innerHTML='<option value="">Sem responsável</option>'+regionalAdmins.map(p=>'<option value="'+p.id+'">'+esc(p.full_name)+' · '+esc(p.referral_code||'')+'</option>').join('');
+ renderGroups();
  $('#regional-admin-list').innerHTML=regionalAdmins.length?'<table class="admin-table"><thead><tr><th>Administrador</th><th>Telefone</th><th>Código</th><th>Convite</th></tr></thead><tbody>'+regionalAdmins.map(p=>{const u=new URL('./cliente.html',location.href);u.searchParams.set('ref',p.referral_code||'');return '<tr><td><strong>'+esc(p.full_name||'—')+'</strong></td><td>'+esc(formatBrazilPhone(p.phone||''))+'</td><td>'+esc(p.referral_code||'—')+'</td><td><button class="admin-small-btn" type="button" data-copy-region="'+esc(u.href)+'">Copiar link</button></td></tr>';}).join('')+'</tbody></table>':'<p class="admin-empty">Nenhum administrador regional cadastrado.</p>';
  $('[data-copy-region]').forEach(b=>b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(b.dataset.copyRegion);feedback('Link regional copiado.');}catch(e){feedback('Não foi possível copiar o link automaticamente.',true);}}));
  const [partsResult,payResult]=await Promise.all([sb.from('participations').select('id,group_id,status'),sb.from('payments').select('participation_id,status,amount')]);
@@ -72,7 +74,8 @@ async function loadSuperAdminData(){
 }
 $('#regional-admin-form').addEventListener('submit',async e=>{e.preventDefault();const f=e.currentTarget,b=$('button[type="submit"]',f);b.disabled=true;try{const {error}=await sb.rpc('create_regional_admin',{p_user_id:f.elements.user_id.value,p_full_name:f.elements.full_name.value.trim(),p_referral_code:f.elements.referral_code.value.trim().toLowerCase()});if(error)throw error;f.reset();await loadSuperAdminData();await loadGroups();feedback('Administrador regional salvo com sucesso.');}catch(err){feedback(err.message,true);}finally{b.disabled=false;}});
 $('#refresh-super-dashboard').addEventListener('click',()=>loadSuperAdminData().then(()=>feedback('Visão geral atualizada.')).catch(e=>feedback(e.message,true)));
-\nfunction renderProducts(){
+
+function renderProducts(){
  $('#product-count').textContent=products.length+' produtos';
  const q=$('#product-search').value.toLowerCase();
  const rows=products.filter(p=>(p.name+' '+(p.category||'')).toLowerCase().includes(q)).map(p=>'<tr><td><strong>'+esc(p.name)+'</strong><div class="admin-muted">'+esc(p.slug)+'</div></td><td>'+esc(p.category||'—')+'</td><td>'+variants.filter(v=>v.product_id===p.id).length+'</td><td><span class="admin-pill '+(p.is_active?'open':'inactive')+'">'+(p.is_active?'ATIVO':'INATIVO')+'</span></td><td><div class="admin-actions"><button class="admin-small-btn" data-edit-product="'+p.id+'">Editar</button><button class="admin-small-btn" data-toggle-product="'+p.id+'">'+(p.is_active?'Desativar':'Ativar')+'</button></div></td></tr>').join('');
