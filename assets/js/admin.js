@@ -34,7 +34,15 @@ async function verifyAdmin(){
  const {data:{session},error}=await sb.auth.getSession();if(error)throw error;if(!session)return showLogin();
  const {data:{user},error:userError}=await sb.auth.getUser();if(userError)throw userError;if(!user)return showLogin();
  const {data:profile,error:profileError}=await sb.from('profiles').select('id,full_name,role,referral_code').eq('id',user.id).single();
- if(profileError)throw profileError;if(!['admin','super_admin','regional_admin'].includes(profile.role)){showDenied();return;}showApp(profile);
+ if(profileError){
+  const [{data:isAdmin,error:adminCheckError},{data:isSuper,error:superCheckError}]=await Promise.all([sb.rpc('is_admin'),sb.rpc('is_super_admin')]);
+  if(adminCheckError||superCheckError)throw profileError;
+  if(!isAdmin){showDenied();return;}
+  showApp({id:user.id,full_name:user.user_metadata?.full_name||'Administrador',role:isSuper?'super_admin':'regional_admin',referral_code:null});
+  feedback('Sessão reconhecida. Alguns dados do perfil não puderam ser consultados; confira se a migration de correção das permissões foi executada.',true);
+  return;
+ }
+ if(!['admin','super_admin','regional_admin'].includes(profile.role)){showDenied();return;}showApp(profile);
 }
 async function signOut(){await sb.auth.signOut();currentAdmin=null;showLogin();}
 loginForm.addEventListener('submit',async e=>{e.preventDefault();const b=$('button[type="submit"]',loginForm);b.disabled=true;$('#admin-login-error').textContent='';try{const digits=loginForm.elements.phone.value.replace(/\D/g,'');const phone=digits.length===10||digits.length===11?'+55'+digits:'+'+digits;const {error}=await sb.auth.signInWithPassword({phone,password:loginForm.elements.password.value});if(error)throw error;await verifyAdmin();}catch(err){$('#admin-login-error').textContent=err.message||'Não foi possível entrar.';}finally{b.disabled=false;}});
@@ -42,6 +50,38 @@ $('#admin-logout').addEventListener('click',signOut);$('#denied-logout').addEven
 sb.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){currentAdmin=null;showLogin();}else if(event==='SIGNED_IN'&&session){setTimeout(()=>verifyAdmin().catch(e=>showLogin(e.message)),0);}});
 $$('.admin-tabs button').forEach(btn=>btn.addEventListener('click',()=>{$$('.admin-tabs button').forEach(x=>x.classList.toggle('active',x===btn));$$('.admin-tab-panel').forEach(p=>p.hidden=p.id!=='tab-'+btn.dataset.tab);}));
 $('.admin-tabs button[data-tab="operations"]').addEventListener('click',()=>loadOperations().catch(e=>feedback(e.message,true)));
+
+function renderProducts(){
+ const term=($('#product-search')?.value||'').trim().toLocaleLowerCase('pt-BR');
+ const visible=products.filter(p=>[p.name,p.category,p.description].some(v=>String(v||'').toLocaleLowerCase('pt-BR').includes(term)));
+ $('#product-count').textContent=products.length+' produtos';
+ $('#product-list').innerHTML=visible.length?'<table class="admin-table"><thead><tr><th>Produto</th><th>Categoria</th><th>Apresentações</th><th>Status</th><th>Ações</th></tr></thead><tbody>'+visible.map(p=>{const count=variants.filter(v=>v.product_id===p.id).length;return '<tr><td><strong>'+esc(p.name)+'</strong><div class="admin-muted">'+esc(p.description||'')+'</div></td><td>'+esc(p.category||'—')+'</td><td>'+count+'</td><td><span class="admin-pill '+(p.is_active?'open':'inactive')+'">'+(p.is_active?'ATIVO':'INATIVO')+'</span></td><td><div class="admin-actions"><button type="button" class="admin-small-btn" data-edit-product="'+p.id+'">Editar</button><button type="button" class="admin-small-btn '+(p.is_active?'danger':'')+'" data-toggle-product="'+p.id+'">'+(p.is_active?'Desativar':'Ativar')+'</button></div></td></tr>';}).join('')+'</tbody></table>':'<p class="admin-empty">'+(term?'Nenhum produto corresponde à busca.':'Nenhum produto cadastrado.')+'</p>';
+ $('[data-edit-product]').forEach(b=>b.addEventListener('click',()=>{const p=products.find(x=>x.id===b.dataset.editProduct);if(!p)return;const f=$('#product-form');f.reset();f.elements.id.value=p.id;f.elements.name.value=p.name||'';f.elements.category.value=p.category||'';f.elements.description.value=p.description||'';f.elements.image_url.value=p.image_url||'';$('#product-form-title').textContent='Editar produto';openModal('product-modal');}));
+ $('[data-toggle-product]').forEach(b=>b.addEventListener('click',async()=>{const p=products.find(x=>x.id===b.dataset.toggleProduct);if(!p)return;const {error}=await sb.from('products').update({is_active:!p.is_active}).eq('id',p.id);if(error)return feedback(error.message,true);await loadProducts();feedback('Status do produto atualizado.');}));
+}
+function renderVariantOptions(){
+ const select=$('#variant-form select[name="product_id"]'),filter=$('#variant-product-filter'),old=filter.value;
+ const options=products.map(p=>'<option value="'+p.id+'">'+esc(p.name)+'</option>').join('');
+ select.innerHTML='<option value="">Selecione um produto</option>'+options;
+ filter.innerHTML='<option value="">Todos os produtos</option>'+options;
+ if(products.some(p=>p.id===old))filter.value=old;
+}
+function renderVariantList(){
+ const filter=$('#variant-product-filter').value;
+ const list=variants.filter(v=>!filter||v.product_id===filter);
+ $('#variant-list').innerHTML=list.length?'<table class="admin-table"><thead><tr><th>Produto</th><th>Apresentação</th><th>Preço</th><th>Status</th><th>Ações</th></tr></thead><tbody>'+list.map(v=>{const p=products.find(x=>x.id===v.product_id);return '<tr><td>'+esc(p?.name||'Produto removido')+'</td><td><strong>'+esc(v.name)+'</strong></td><td>'+money(v.price)+'</td><td><span class="admin-pill '+(v.is_active?'open':'inactive')+'">'+(v.is_active?'ATIVA':'INATIVA')+'</span></td><td><div class="admin-actions"><button type="button" class="admin-small-btn" data-edit-variant="'+v.id+'">Editar</button><button type="button" class="admin-small-btn '+(v.is_active?'danger':'')+'" data-toggle-variant="'+v.id+'">'+(v.is_active?'Desativar':'Ativar')+'</button></div></td></tr>';}).join('')+'</tbody></table>':'<p class="admin-empty">Nenhuma apresentação cadastrada.</p>';
+ $('[data-edit-variant]').forEach(b=>b.addEventListener('click',()=>{const v=variants.find(x=>x.id===b.dataset.editVariant);if(!v)return;const f=$('#variant-form');f.reset();f.elements.id.value=v.id;f.elements.product_id.value=v.product_id;f.elements.quantity_value.value=v.quantity_value??'';f.elements.quantity_unit.value=String(v.quantity_unit||'mg').toLowerCase();f.elements.name.value=v.name||'';f.elements.price.value=v.price??'';$('#variant-form-title').textContent='Editar apresentação';openModal('variant-modal');}));
+ $('[data-toggle-variant]').forEach(b=>b.addEventListener('click',async()=>{const v=variants.find(x=>x.id===b.dataset.toggleVariant);if(!v)return;const {error}=await sb.from('product_variants').update({is_active:!v.is_active}).eq('id',v.id);if(error)return feedback(error.message,true);await loadProducts();feedback('Status da apresentação atualizado.');}));
+}
+function variantDisplayName(){const f=$('#variant-form');const q=String(f.elements.quantity_value.value||'').trim(),u=String(f.elements.quantity_unit.value||'').toUpperCase();f.elements.name.value=q&&u?q+' '+u:'';}
+$('#open-product-modal').addEventListener('click',()=>{const f=$('#product-form');f.reset();f.elements.id.value='';$('#product-form-title').textContent='Adicionar produto';openModal('product-modal');});
+$('#product-form').addEventListener('submit',async e=>{e.preventDefault();const f=e.currentTarget,b=$('button[type="submit"]',f);b.disabled=true;try{const id=f.elements.id.value,payload={name:f.elements.name.value.trim(),category:f.elements.category.value.trim()||null,description:f.elements.description.value.trim()||null,image_url:f.elements.image_url.value.trim()||null};if(!payload.name)throw new Error('Informe o nome do produto.');const result=id?await sb.from('products').update(payload).eq('id',id):await sb.from('products').insert({...payload,is_active:true});if(result.error)throw result.error;closeModal('product-modal');await loadProducts();feedback('Produto salvo com sucesso.');}catch(err){feedback(err.message,true);}finally{b.disabled=false;}});
+$('#open-variant-modal').addEventListener('click',()=>{const f=$('#variant-form');f.reset();f.elements.id.value='';f.elements.product_id.value=$('#variant-product-filter').value||'';f.elements.quantity_unit.value='mg';variantDisplayName();$('#variant-form-title').textContent='Nova apresentação';openModal('variant-modal');});
+$('#variant-form').elements.quantity_value.addEventListener('input',variantDisplayName);
+$('#variant-form').elements.quantity_unit.addEventListener('change',variantDisplayName);
+$('#variant-product-filter').addEventListener('change',renderVariantList);
+$('#variant-form').addEventListener('submit',async e=>{e.preventDefault();const f=e.currentTarget,b=$('button[type="submit"]',f);b.disabled=true;try{const id=f.elements.id.value,payload={product_id:f.elements.product_id.value,quantity_value:Number(f.elements.quantity_value.value),quantity_unit:f.elements.quantity_unit.value.toLowerCase(),name:f.elements.name.value.trim(),price:Number(f.elements.price.value)};if(!payload.product_id||!payload.name||!Number.isFinite(payload.quantity_value)||payload.quantity_value<=0||!Number.isFinite(payload.price)||payload.price<0)throw new Error('Verifique produto, quantidade e preço.');const result=id?await sb.from('product_variants').update(payload).eq('id',id):await sb.from('product_variants').insert({...payload,is_active:true});if(result.error)throw result.error;closeModal('variant-modal');await loadProducts();feedback('Apresentação salva com sucesso.');}catch(err){feedback(err.message,true);}finally{b.disabled=false;}});
+
 async function loadAll(){await Promise.all([loadProducts(),loadGroups()]);if(['super_admin','admin'].includes(currentAdmin?.role))await loadSuperAdminData();}
 async function loadProducts(){
  const [{data:p,error:pe},{data:v,error:ve}]=await Promise.all([sb.from('products').select('*').order('name'),sb.from('product_variants').select('*').order('sort_order').order('name')]);
